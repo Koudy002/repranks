@@ -14,6 +14,71 @@ let type = 'squat';
 let counter = null, landmarker = null, stream = null, wakeLock = null, audio = null;
 let running = false, session = { reps: 0, xp: 0 }, facing = 'user', run = 0;
 
+let plan = { reps: 10, sets: 3, rest: 60 };
+let setNo = 1, paused = false, restEnd = 0, restTick = null, lastSecond = 0;
+
+const PLAN_FIELDS = { reps: 'setReps', sets: 'setCount', rest: 'restTime' };
+for (const [key, id] of Object.entries(PLAN_FIELDS)) {
+  try {
+    const saved = localStorage.getItem(`repranks-${key}`);
+    if ([...$(id).options].some(o => o.value === saved)) $(id).value = saved;
+  } catch { /* úložiště nedostupné */ }
+  plan[key] = Number($(id).value);
+  $(id).addEventListener('change', () => {
+    plan[key] = Number($(id).value);
+    try { localStorage.setItem(`repranks-${key}`, $(id).value); } catch { /* nevadí */ }
+  });
+}
+
+function showSet() {
+  $('count').textContent = counter.count;
+  $('setInfo').textContent = `Série ${setNo}/${plan.sets} · cíl ${plan.reps}`;
+}
+
+function clearRest() {
+  clearInterval(restTick);
+  restTick = null;
+  $('rest').hidden = true;
+}
+
+function endSet() {
+  if (!running || paused) return;
+  paused = true;
+  $('depth').style.height = '0';
+  if (setNo >= plan.sets) {
+    $('summary').textContent = `${session.reps} opakování · +${session.xp} XP`;
+    $('done').hidden = false;
+    say('Cvičení hotovo', true);
+    return;
+  }
+  restEnd = Date.now() + plan.rest * 1000;
+  lastSecond = 0;
+  $('nextSet').textContent = `Další: série ${setNo + 1}/${plan.sets}`;
+  $('rest').hidden = false;
+  say('Pauza', true);
+  tickRest();
+  restTick = setInterval(tickRest, 200);
+}
+
+// Čas se počítá z hodin, takže sedí i po přepnutí do jiné aplikace.
+function tickRest() {
+  const left = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
+  $('timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  if (left !== lastSecond && left > 0 && left <= 3) beep(660, 150);
+  lastSecond = left;
+  if (left === 0) nextSet();
+}
+
+function nextSet() {
+  clearRest();
+  setNo++;
+  counter.reset();
+  paused = false;
+  showSet();
+  beep(1320, 500);
+  say(`Jedeme, série ${setNo}`);
+}
+
 function renderHome() {
   const { rank, next, progress } = rankFor(data.xp);
   $('badge').innerHTML = badge(rank);
@@ -43,9 +108,9 @@ function beep(freq, ms) {
   o.start(); o.stop(audio.currentTime + ms / 1000);
 }
 
-function say(text) {
+function say(text, queue = false) {
   if (!$('voice').checked || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (!queue) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(String(text));
   u.lang = 'cs-CZ';
   speechSynthesis.speak(u);
@@ -70,6 +135,7 @@ function onRep() {
     say(`Nový rank ${after.rank.label}`);
   } else if (bonus) say('Denní úkol splněn');
   else say(counter.count);
+  if (counter.count >= plan.reps) endSet();
 }
 
 async function getLandmarker() {
@@ -108,7 +174,11 @@ async function start() {
   const id = ++run;
   counter = new RepCounter(type);
   session = { reps: 0, xp: 0 };
-  $('count').textContent = '0';
+  clearRest();
+  $('done').hidden = true;
+  setNo = 1;
+  paused = false;
+  showSet();
   $('gain').textContent = '+0 XP';
   $('exName').textContent = EXERCISES[type].name;
   $('home').hidden = true;
@@ -142,7 +212,9 @@ function loop(id) {
     const res = landmarker.detectForVideo(video, now);
     ctx.clearRect(0, 0, w, h);
     const raw = res.landmarks?.[0];
-    if (raw) {
+    if (paused) {
+      counter.lost();
+    } else if (raw) {
       const lm = raw.map(p => ({ x: p.x * w, y: p.y * h, visibility: p.visibility }));
       draw(lm);
       const world = res.worldLandmarks?.[0];
@@ -175,6 +247,8 @@ function draw(lm) {
 function stop() {
   run++;
   running = false;
+  clearRest();
+  $('done').hidden = true;
   stopCamera();
   wakeLock?.release().catch(() => {});
   window.speechSynthesis?.cancel();
@@ -190,6 +264,11 @@ $('exercises').addEventListener('click', e => {
 });
 $('start').addEventListener('click', start);
 $('stop').addEventListener('click', stop);
+$('restStop').addEventListener('click', stop);
+$('close').addEventListener('click', stop);
+$('endSet').addEventListener('click', endSet);
+$('skip').addEventListener('click', nextSet);
+$('addTime').addEventListener('click', () => { restEnd += 15000; tickRest(); });
 $('flip').addEventListener('click', async () => {
   facing = facing === 'user' ? 'environment' : 'user';
   counter?.lost();
