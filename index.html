@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1220">
+  <title>RepRanks</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="home">
+    <header><h1>Rep<em>Ranks</em></h1><button id="install" class="ghost" hidden>Nainstalovat</button></header>
+    <section class="card rank">
+      <div id="badge"></div>
+      <div class="grow">
+        <h2 id="rankName"></h2>
+        <div class="track"><i id="bar"></i></div>
+        <p id="xpText"></p>
+      </div>
+    </section>
+    <section class="stats">
+      <div class="card"><b id="streak">0</b><span>dní v řadě</span></div>
+      <div class="card"><b id="todayReps">0</b><span>opakování dnes</span></div>
+    </section>
+    <section class="card">
+      <h3>Denní úkol</h3>
+      <div class="track"><i id="quest"></i></div>
+      <p id="questText"></p>
+    </section>
+    <section id="exercises"></section>
+    <p id="tip"></p>
+    <button id="start">Začít cvičit</button>
+    <p class="toggles">
+      <label><input type="checkbox" id="sound" checked> Pípání</label>
+      <label><input type="checkbox" id="voice" checked> Počítat nahlas</label>
+    </p>
+    <details class="card"><summary>Všechny ranky</summary><ul id="ladder"></ul></details>
+    <details class="card"><summary>Záloha postupu</summary>
+      <p>Postup je uložený jen v tomto zařízení. Video z kamery se nikam neposílá.</p>
+      <button id="export" class="ghost">Stáhnout zálohu</button>
+      <label class="ghost file">Nahrát zálohu<input type="file" id="import" accept=".json" hidden></label>
+    </details>
+  </main>
+
+  <section id="workout" hidden>
+    <div id="stage"><video id="video" playsinline muted></video><canvas id="canvas"></canvas></div>
+    <div class="hud top"><span id="exName"></span><span id="gain"></span></div>
+    <div id="count" aria-live="polite">0</div>
+    <div class="meter"><i id="depth"></i></div>
+    <div id="hint"></div>
+    <div class="hud bottom"><button id="flip" class="ghost">Otočit kameru</button><button id="stop">Konec</button></div>
+    <div id="rankUp" hidden><p>Nový rank!</p><div id="upBadge"></div><h2 id="upName"></h2></div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

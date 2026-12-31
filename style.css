@@ -1,0 +1,40 @@
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:radial-gradient(circle at 50% -10%,#2a2f5c,#0f1220 60%) fixed,#0f1220;color:#eef0ff;font:16px/1.45 system-ui,sans-serif;min-height:100dvh}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.7rem}h1 em{font-style:normal;color:#7cf7c4}
+.card{background:#1a1e36;border:1px solid #2d3259;border-radius:16px;padding:14px}
+.rank{display:flex;gap:14px;align-items:center}
+#badge{width:96px;flex:none}.grow{flex:1}
+.track{height:12px;background:#0f1220;border-radius:6px;overflow:hidden;margin:8px 0}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#6c7bff,#7cf7c4);transition:width .4s}
+p,small{color:#a9aed0;font-size:.9rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.stats b{display:block;font-size:2rem}.stats span{color:#a9aed0;font-size:.85rem}
+#exercises{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.file{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;padding:14px 18px;background:#7cf7c4;color:#0b1a14}
+.ghost{background:#2d3259;color:#eef0ff;padding:10px 14px;display:inline-block;margin-top:6px}
+.ex{background:#1a1e36;color:#eef0ff;border:2px solid #2d3259;text-align:left;display:flex;flex-direction:column}
+.ex.active{border-color:#7cf7c4;background:#1f2c44}
+.ex span{color:#7cf7c4;font-size:.85rem}
+#start{font-size:1.2rem;padding:18px}
+.toggles{display:flex;gap:20px;justify-content:center}
+summary{cursor:pointer;font-weight:700}
+#ladder{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;text-align:center}
+#ladder li{opacity:.35;display:flex;flex-direction:column;align-items:center;font-size:.8rem}
+#ladder li.done{opacity:1}#ladder li.now{outline:2px solid #7cf7c4;border-radius:10px}
+#ladder svg{width:56px}
+#workout{position:fixed;inset:0;background:#000;overflow:hidden}
+#stage,#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#stage.mirror{transform:scaleX(-1)}
+.hud{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px;gap:10px;font-weight:700}
+.top{top:env(safe-area-inset-top);text-shadow:0 1px 4px #000}
+.bottom{bottom:env(safe-area-inset-bottom)}
+#count{position:absolute;top:48px;left:0;right:0;text-align:center;font-size:min(30vw,170px);font-weight:900;line-height:1;text-shadow:0 4px 24px #000;pointer-events:none}
+#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 90px);left:16px;right:16px;text-align:center;font-size:1.3rem;font-weight:800;text-shadow:0 2px 8px #000}
+.meter{position:absolute;right:12px;top:30%;height:40%;width:14px;background:#ffffff33;border-radius:7px;overflow:hidden;display:flex;align-items:flex-end}
+.meter i{width:100%;height:0;background:#7cf7c4}
+#rankUp{position:absolute;inset:0;background:#0f1220e6;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pop .4s ease-out;pointer-events:none}
+#rankUp svg{width:200px}#rankUp p{font-size:1.6rem;color:#7cf7c4;font-weight:800}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
